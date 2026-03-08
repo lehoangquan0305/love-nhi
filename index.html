@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gửi Nhi của Quân ❤️</title>
+    <style>
+        :root { --primary: #ff4d6d; --accent: #a29bfe; --bg: #fff0f3; --text: #4a0e0e; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: linear-gradient(180deg, #fff0f3 0%, #f7d9e3 100%); overflow: hidden; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        #canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(15px);
+            padding: 35px 25px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(255, 77, 109, 0.15);
+            text-align: center;
+            z-index: 10;
+            width: 88%;
+            max-width: 380px;
+            border: 2px solid #ffffff;
+            position: relative;
+        }
+
+        .photo-frame {
+            width: 85px; height: 85px; margin: 0 auto 20px;
+            border-radius: 50%; background: white;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 2.5rem; box-shadow: 0 10px 25px rgba(255, 77, 109, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        h1 { font-size: 1.5rem; color: var(--primary); margin-bottom: 15px; }
+        .message-box { min-height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+        p { font-size: 1.05rem; line-height: 1.6; color: var(--text); word-wrap: break-word; }
+
+        .btn-group { display: flex; gap: 10px; flex-direction: column; }
+        .btn {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white; border: none; padding: 14px;
+            border-radius: 50px; font-size: 1rem; font-weight: bold;
+            cursor: pointer; width: 100%; transition: 0.3s;
+        }
+        
+        /* Nút không dành cho Nhi */
+        #noBtn { background: #ccc; position: relative; transition: 0.1s; }
+
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="card fade-in" id="step1">
+    <div class="photo-frame">🌸</div>
+    <h1>Nhi ơi!</h1>
+    <p>Quân có một bất ngờ nhỏ muốn dành tặng Nhi nhân ngày 8/3 này. Nhi sẵn sàng chưa?</p>
+    <button class="btn" onclick="nextStep(2)">Sẵn sàng rồi! ✨</button>
+</div>
+
+<div class="card hidden" id="step2">
+    <div class="photo-frame" id="icon-change">📱</div>
+    <h1 id="msg-title">Bắt đầu...</h1>
+    <div class="message-box">
+        <p id="msg-content">Nhấn nút bên dưới để xem nhé!</p>
+    </div>
+    <button class="btn" onclick="showStory()">Tiếp tục ❤️</button>
+</div>
+
+<div class="card hidden" id="step3">
+    <div class="photo-frame">💝</div>
+    <h1>Happy Women's Day!</h1>
+    <p>Nhi có đồng ý để Quân tiếp tục ủng hộ em trên mọi hành trình sắp tới không?</p>
+    <div class="btn-group">
+        <button class="btn" onclick="finalSurprise()">Đồng ý luôn ❤️</button>
+        <button class="btn" id="noBtn" onmouseover="loveGame()" onclick="loveGame()">Không nha 😜</button>
+    </div>
+</div>
+
+<div class="card hidden" id="step4">
+    <div class="photo-frame">💍</div>
+    <h1>Yêu Nhi Rất Nhiều!</h1>
+    <p>Cảm ơn Nhi vì đã xuất hiện. Chúc em một ngày 8/3 thật hạnh phúc và rạng rỡ!</p>
+    <button class="btn" onclick="location.reload()">Xem lại lần nữa 🔄</button>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let isFinal = false;
+    let isTyping = false;
+
+    const story = [
+        "Quân bắt đầu chú ý đến Nhi từ lúc xem em livestream TikTok 📱",
+        "Nhìn cách Nhi chơi Genshin Impact cuốn cực kỳ 🎮",
+        "Không hiểu sao Quân cứ ở lại xem mãi...",
+        "Nụ cười của Nhi làm Quân thấy vui vẻ hơn mỗi ngày ✨",
+        "Nhi thực sự là một cô gái rất đặc biệt với Quân 🌸",
+        "Và hôm nay nhân ngày 8/3...",
+        "Quân muốn nói rằng: Quân thật sự rất thích Nhi! ❤️"
+    ];
+    const icons = ["📱","🎮","👀","✨","🌸","🎁","❤️"];
+    let currentStory = 0;
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Hiệu ứng đánh máy
+    function typeWriter(text, element) {
+        if (isTyping) return;
+        isTyping = true;
+        element.innerHTML = "";
+        let i = 0;
+        function typing() {
+            if (i < text.length) {
+                element.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(typing, 40);
+            } else {
+                isTyping = false;
+            }
+        }
+        typing();
+    }
+
+    window.nextStep = function(step) {
+        document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+        const el = document.getElementById(`step${step}`);
+        if (el) {
+            el.classList.remove("hidden");
+            el.classList.add("fade-in");
+        }
+    };
+
+    window.showStory = function() {
+        if (isTyping) return;
+        if (currentStory < story.length) {
+            const content = document.getElementById("msg-content");
+            const title = document.getElementById("msg-title");
+            const icon = document.getElementById("icon-change");
+
+            typeWriter(story[currentStory], content);
+            title.innerText = `Lời nhắn ${currentStory + 1}`;
+            icon.innerText = icons[currentStory];
+            createExplosion(window.innerWidth / 2, window.innerHeight / 2);
+            currentStory++;
+        } else {
+            nextStep(3);
+        }
+    };
+
+    window.finalSurprise = function() {
+        isFinal = true;
+        nextStep(4);
+        for(let i=0; i<100; i++) createParticle(true);
+    }
+
+    window.loveGame = function() {
+        const btnNo = document.getElementById("noBtn");
+        const x = Math.random() * (window.innerWidth - btnNo.offsetWidth);
+        const y = Math.random() * (window.innerHeight - btnNo.offsetHeight);
+        btnNo.style.position = "fixed";
+        btnNo.style.left = x + "px";
+        btnNo.style.top = y + "px";
+    };
+
+    class Particle {
+        constructor(x, y, symbol) {
+            this.x = x; this.y = y;
+            this.size = Math.random() * 10 + 5;
+            this.speedX = (Math.random() - 0.5) * 12;
+            this.speedY = (Math.random() - 0.5) * 12;
+            this.gravity = 0.15;
+            this.opacity = 1;
+            this.symbol = symbol || (Math.random() > 0.5 ? "❤️" : "🌸");
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            this.speedY += this.gravity;
+            this.opacity -= 0.01;
+        }
+        draw() {
+            ctx.save();
+            ctx.globalAlpha = this.opacity;
+            ctx.font = `${this.size * 2}px serif`;
+            ctx.fillText(this.symbol, this.x, this.y);
+            ctx.restore();
+        }
+    }
+
+    function createExplosion(x, y) {
+        for (let i = 0; i < 20; i++) particles.push(new Particle(x, y));
+    }
+
+    function createParticle(full) {
+        const x = Math.random() * canvas.width;
+        const y = full ? Math.random() * canvas.height : canvas.height + 20;
+        particles.push(new Particle(x, y, "💖"));
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (isFinal && Math.random() < 0.2) createParticle(false);
+        particles.forEach((p, i) => {
+            p.update();
+            p.draw();
+            if (p.opacity <= 0) particles.splice(i, 1);
+        });
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Tim bay nền
+    setInterval(() => {
+        if (!isFinal) {
+            const h = document.createElement("div");
+            h.innerHTML = "❤️";
+            h.style.position = "absolute";
+            h.style.left = Math.random() * 100 + "vw";
+            h.style.bottom = "-5vh";
+            h.style.fontSize = Math.random() * 20 + 10 + "px";
+            h.style.zIndex = "1";
+            h.style.opacity = "0.5";
+            const duration = Math.random() * 3 + 5;
+            h.animate([{ transform: "translateY(0)" }, { transform: `translateY(-120vh) rotate(${Math.random()*360}deg)` }], 
+            { duration: duration * 1000, easing: "linear" });
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), duration * 1000);
+        }
+    }, 1000);
+</script>
+</body>
+</html>
